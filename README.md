@@ -1,43 +1,39 @@
 # IMU Motion Logger
 
-Ein ESP32 mit Inertialsensor (IMU) sendet Beschleunigungs- und Drehratendaten per MQTT. Unsere Python-App empfängt die Daten, wertet sie aus (Neigung, Bewegungszustand, Statistik), speichert die Ergebnisse in einer Datenbank und stellt sie über eine REST-API und einen CSV-Export zur Verfügung.
-
-Schulprojekt im Modul Software Engineering (Leistungsnachweis).
+An ESP equipped with an IMU (Inertial Measurement Unit) publishes acceleration and velocity data to an MQTT broker. Our Python application subscribes to these messages, stores them in a database, exposes the data via a REST API, and supports CSV exports.
 
 ---
 
 ## Team
 
-| Name | Rolle | Schwerpunkt |
+| Name | Role | Focus |
 |---|---|---|
-| _Name_ | Product Owner + Developer | _tbd_ |
-| _Name_ | Scrum Master + Developer | _tbd_ |
-| _Name_ | Developer | _tbd_ |
-| _Name_ | Developer | _tbd_ |
+| _Florian Kuhn_ | Product Owner + Developer | _Ingestion Service_ |
+| _Jan Krummenacher_ | Scrum Master + Developer | _MQTT-Broker_ |
+| _Simon Schurti_ | Developer | _Front End_ |
+| _Simon Ladner_ | Developer | _Database_ |
+| _Mathias Ambaun_ | Developer | _IMU Simulation_ |
 
-Alle Teammitglieder schreiben Code im Python-Teil und erstellen eigene Pull Requests.
 
 ---
 
-## Idee
+## Idea
 
-| Baustein | Umsetzung |
+| Component | Implementation |
 |---|---|
-| **1. Datenquelle** | ESP32 oder Rpi Pico W + IMU publiziert Messdaten periodisch auf ein MQTT-Topic. Ein **Simulator** sendet dasselbe Nachrichtenformat, damit die App ohne Hardware entwickelt, getestet und mit `docker compose up` gestartet werden kann. Fällt der Broker aus, loggt die App den Fehler und verbindet sich später neu. |
-| **2. Logik** | Berechnung der Neigung (Roll/Pitch) aus der Beschleunigung, Erkennung des Bewegungszustands (Ruhe / Bewegung / Stoss) über Schwellwerte, Statistik pro Zeitfenster (Min, Max, Mittelwert, RMS). |
-| **3. Speicherung** | Ergebnisse und Ereignisse über eine Storage-Schnittstelle in einer Datenbank. Die Daten überleben einen Neustart des Containers. |
-| **4. Ausgabe** | REST-API zum Abfragen der Messwerte und Ereignisse für Visualisierung auf einem Frontend sowie CSV-Export. |
-| **5. Konfiguration** | Einstellungen (Broker, Topics, Schwellwerte, Fenstergrösse, DB) in `config.ini`, Zugangsdaten (MQTT-Passwort, DB-Passwort) nur in `.env`. |
+| **1. Data Source** | An ESP32 or Raspberry Pi Pico W with an IMU periodically publishes measurement data to an MQTT topic. A **simulator** sends the same message format so the app can be developed and tested without hardware and started via `docker compose up`. If the broker goes down, the app logs the error and reconnects later. 
+| **2. Storage** | Results and events are written to a database through a storage interface. The data persists across container restarts. |
+| **3. Output** | A REST API for querying measurements and events for frontend visualization, plus CSV export |
+| **4. Konfiguration** | Settings (broker, topics, thresholds, window size, DB) are stored in `config.ini`, while credentials (MQTT password, DB password) are kept solely in `.env`. |
 
 ```mermaid
 flowchart LR
-    ESP["ESP32 + IMU<br/>oder Simulator"] -->|MQTT| BRK["MQTT-Broker"]
+    ESP["ESP32 + IMU<br/>or Simulator"] -->|MQTT| BRK["MQTT Broker"]
     subgraph Docker Compose
-        BRK --> SRC["1. Datenquelle<br/>MQTT-Subscriber"]
-        SRC --> LOG["2. Logik<br/>Neigung, Zustand, Statistik"]
-        LOG --> STO["3. Storage-Schnittstelle"]
-        STO --> DB[("Datenbank")]
-        DB --> OUT["4. Ausgabe<br/>REST-API, UI"]
+        BRK --> SRC["1. Data Source<br/>MQTT Subscriber"]
+        SRC --> STO["2. Storage Interface"]
+        STO --> DB[("Database")]
+        DB --> OUT["3. Output<br/>REST API, UI"]
     end
 ```
 
@@ -45,44 +41,33 @@ flowchart LR
 
 ## Scope
 
-### In Version 1
+### In version 1
+- A sensor node (ESP32) sends raw data (acceleration, angular rate) at a fixed interval via MQTT
+- Simulator with an identical message format
+- MQTT configuration of the sensor node: transmission frequency and time synchronization with acknowledgment
+- Python app: receive, validate, process, and store MQTT messages
+- Database with an interchangeable storage interface
+- REST API (to query measurements and events) for the frontend and optionally CSV export
+- Configuration via `config.ini`, secrets via `.env`
+- Docker Compose, unit tests, and CI pipeline according to the guidelines
 
-- Ein Sensorknoten (ESP32) sendet Rohdaten (Beschleunigung, Drehrate) in festem Intervall per MQTT
-- Simulator mit identischem Nachrichtenformat
-- MQTT-Konfiguration des Sensorknotens: Sendefrequenz und Zeitsynchronisierung mit Bestätigung
-- Python-App: MQTT empfangen, validieren, auswerten, speichern
-- Logik: Neigung, Bewegungszustand, Statistik pro Zeitfenster
-- Datenbank mit austauschbarer Storage-Schnittstelle
-- REST-API (Messwerte und Ereignisse abfragen) für Frontend und evtl auch CSV-Export
-- Konfiguration über `config.ini`, Secrets über `.env`
-- Docker Compose, Unit-Tests, CI-Pipeline gemäss Leitfaden
+### Not in version 1 (Ideas for the future)
 
-### Nicht in Version 1 (Erweiterungen, falls Zeit bleibt)
-
-- Weitere Befehle an den Knoten per MQTT (z. B. Kalibrierung)
-- Web-Oberfläche mit Chart
-- Mehrere Sensorknoten gleichzeitig
-- TLS-Verschlüsselung, OTA-Updates der Firmware
-- 3D-Visualisierung der Lage
-
----
-
-## Froge an Klims
-
-1. Darf die Firmware des ESP32 in C++ (PlatformIO) geschrieben sein, oder soll sie in MicroPython umgesetzt werden? Gehört sie zur Bewertung?
-2. Ist ein MQTT-Broker als Datenquelle (statt direkt eine Web-API oder ein Sensor) in Ordnung?
-3. Ist ein Simulator als Datenquelle für `docker compose up` und die Bewertung ohne Hardware ok?
+- Additional commands sent to the node via MQTT (e.g., calibration)
+- Logic: tilt/inclination, motion state, statistics per time window
+- Web interface with charts
+- Multiple sensor nodes simultaneously
+- TLS encryption, over-the-air (OTA) firmware updates
+- 3D orientation visualization
 
 ---
 
-## Projektorganisation
+## Project Organization
 
-- Scrum-Board: _Link zu GitHub Projects_ -> TODO KF
-- Backlog: GitHub Issues mit Beschreibung und Definition of Done
-- Sprint = Zeit zwischen Vorlesungen
-- Retrospektiven: [`docs/retro.md`](docs/retro.md)
-- Architektur: [`docs/architecture.md`](docs/architecture.md) ->  TODO KF for Week3
-- MQTT messages and topics: [`docs/API/MQTT/MQTT-Messages-and-Topics.md`](docs/API/MQTT/MQTT-Messages-and-Topics.md)
+- Backlog: GitHub Issues with description and Definition of Done
+- Sprint = time between lectures
+- Retrospectives: [`docs/retro.md`](docs/retro.md)
+- Architecture: [`docs/architecture.md`](docs/architecture.md)
 
 
 ---
@@ -167,11 +152,9 @@ docker exec -it mosquitto mosquitto_pub -h localhost -p 1883 -t "sensors/v1/esp3
 If every thing runs correct the sented message shoult pop up in the Terminal 1.
 
 ---
-## Getting Started
 
-_kommt noch..._
 
 ## Architecture 
 
 - C4 can be found [here](docs/architecture.md)  
-- Database Etnity Relationship can be found [here](docs/DB_structure.md)
+

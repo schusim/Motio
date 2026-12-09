@@ -30,12 +30,15 @@ flowchart TB
     end
     
     subgraph docker1 ["Docker 1"]
-        mqtt["MQTT-Broker<br/>[Container: Mosquitto]<br/>Message broker"]
         collector["Ingestion Service<br/>[Container: Python]<br/>Subscribes MQTT, handles sensor errors & writes to DB"]
     end
 
+    subgraph docker_mqtt ["Docker MQTT-Brocker"]
+        mqtt["MQTT-Broker<br/>[Container: Mosquitto]<br/>Message broker"]
+    end
+
     subgraph docker2 ["Docker 2"]
-        db[("Database<br/>[Container: SQLite]<br/>Stores measurements & logs")]
+        db[("Database<br/>[Container: PostgreSQL]<br/>Stores measurements & logs")]
     end
 
     subgraph docker3 ["Docker 3"]
@@ -55,7 +58,7 @@ flowchart TB
     class iot,collector,api,present container
     class mqtt,db external
 ```
-This diagram shows the independent runtime units (containers) of the system and how they are distributed across various devices. The IoT device publishes sensor data and error messages to the central Mosquitto broker via the MQTT protocol. The Ingestion Service receives these messages, processes events, and stores the data persistently in the SQLite database. Separately, the API/Backend Service retrieves the stored data as needed to make it available for visualization via HTTP/JSON.
+This diagram shows the independent runtime units (containers) of the system and how they are distributed across various devices. The IoT device publishes sensor data and error messages to the central Mosquitto broker via the MQTT protocol. The Ingestion Service receives these messages, processes events, and stores the data persistently in the PostgreSQL database. Separately, the API/Backend Service retrieves the stored data as needed to make it available for visualization via HTTP/JSON.
 
 
 ## Level 3 Component
@@ -65,16 +68,16 @@ This diagram shows the independent runtime units (containers) of the system and 
 flowchart TB
     subgraph Ingestion ["Ingestion Service [Container: Python]"]
         config["Config<br/>[Component]<br/>Reads configuration"]
-        mqtt["MQTT-Broker<br/>[External System]"] -->|"Messages & Errors"| subscriber
         subscriber["MQTT Subscriber<br/>[Component]<br/>Subscribes to MQTT topic & receives payloads"]
         handler["Event Handler<br/>[Component]<br/>Catches sensor errors & processes events"]
-        store["SqliteStore<br/>[Component]<br/>Persists measurements & logs"]
+        store["DatabaseStore<br/>[Component]<br/>Persists measurements & logs"]
     end
 
     
     subscriber --> handler
+    mqtt["MQTT-Broker<br/>[External System]"] -->|"Messages & Errors"| subscriber
     handler --> store
-    store -->|"SQL Insert"| db[("Database<br/>[SQLite]")]
+    store -->|"SQL Insert"| db[("Database<br/>[PostgreSQL]")]
     config -.->|"Settings"| subscriber
     config -.->|"Settings"| store
 
@@ -97,7 +100,7 @@ flowchart TB
 
     
     router --> retriever
-    retriever -->|"SQL Query"| db[("Database<br/>[SQLite]")]
+    retriever -->|"SQL Query"| db[("Database<br/>[PostgreSQL]")]
     db -->|"Raw Data"| retriever
     retriever -->|"HTTP Response [JSON]"| present
 
@@ -110,8 +113,10 @@ flowchart TB
 The data is retrieved from the database upon a user's request. The data is then formatted for visualization and displayed to the user.
 
 ## Level 4 Code
-We'll add this once we've started programming.
-Zoom into one component. Only draw this level for the important parts, for example your storage interface.
+
+- Database Etnity Relationship can be found [here](DB_structure.md)
+- MQTT messages and topicscan be found [here](API/MQTT/MQTT_API-Specification.md)
+
 ## Dynamic view
 ```mermaid
 sequenceDiagram
@@ -119,7 +124,7 @@ sequenceDiagram
     participant IoT as IoT-Device
     participant MQTT as MQTT-Broker
     participant Client as Python Client
-    participant DB as SQLite Database
+    participant DB as PostgreSQL Database
     participant backend as Python backend
     participant MPL as Presentation (MPL)
 

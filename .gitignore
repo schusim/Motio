@@ -223,3 +223,6 @@ __marimo__/
 # MQTT Broker runtime data & logs
 mqtt-broker/data/
 mqtt-broker/log/
+
+#bootcounter file from the sensor debice to avoid merge conflicts
+sensor_simulator/device_simulator/storage.json

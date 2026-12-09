@@ -25,6 +25,7 @@
 # link to the requirements file to run the application 
 -r requirements.txt
 
+
 # requirements to develop:
 pytest==9.1.1
 ruff==0.16.9

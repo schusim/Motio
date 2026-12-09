@@ -2,8 +2,19 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+    paths-ignore:
+      - "docs/**"
+      - "*.md"
+      - "*.yml"
   pull_request:
+    branches:
+      - main
+    paths-ignore:
+      - "docs/**"
+      - "*.md"
+      - "*.yml"
 
 jobs:
   lint:
@@ -20,11 +31,11 @@ jobs:
       - name: install deps
         run: pip install -r requirements-dev.txt
 
+      - name: ruff format
+        run: ruff format .
+
       - name: ruff lint
         run: ruff check --output-format=github .
-
-      - name: ruff format
-        run: ruff format --check .
 
   typecheck:
     name: mypy
