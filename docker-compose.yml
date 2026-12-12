@@ -31,6 +31,32 @@ services:
     depends_on:
       - db
 
+  mosquitto:
+    image: eclipse-mosquitto:2.1.4-alpine
+    container_name: mosquitto
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mqtt-broker/config/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./mqtt-broker/data:/mosquitto/data
+      - ./mqtt-broker/log:/mosquitto/log
+    restart: unless-stopped
+
+  ingestion-service:
+    build:
+      context: .
+      dockerfile: ingestion-service/Dockerfile
+    init: true
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ./ingestion-service/config/config.ini:/app/config/config.ini:ro
+    depends_on:
+      - mosquitto
+      - postgrest
+
 volumes:
   db_data:
   pgadmin_data:

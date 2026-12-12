@@ -1,11 +1,14 @@
 """MQTT transport abstraction and paho-mqtt client wrapper."""
 
+import logging
 from collections.abc import Callable, Sequence
 from typing import Any, Protocol
 
 import paho.mqtt.client as mqtt
 
 from ingestion.config import MqttConfig
+
+logger = logging.getLogger(__name__)
 
 
 class MqttTransport(Protocol):
@@ -58,6 +61,11 @@ class PahoMqttTransport:
 
     def connect_and_start(self) -> None:
         """Connect asynchronously so outages retry automatically without crashing."""
+        logger.info(
+            "Connecting to MQTT broker %s:%d",
+            self._config.host,
+            self._config.port,
+        )
         self._client.connect_async(
             self._config.host,
             self._config.port,
@@ -77,6 +85,7 @@ class PahoMqttTransport:
 
     def stop(self) -> None:
         """Disconnect from the broker and stop the Paho network thread."""
+        logger.info("Disconnecting from MQTT broker.")
         self._client.disconnect()
         self._client.loop_stop()
 
@@ -89,15 +98,21 @@ class PahoMqttTransport:
         _properties: Any,
     ) -> None:
         if reason_code.is_failure:
+            logger.error("MQTT broker connection failed: %s", reason_code)
             return
 
+        logger.info(
+            "Connected to MQTT broker; subscribing to %d topics: %s",
+            len(self._subscribe_topics),
+            ", ".join(self._subscribe_topics),
+        )
         for topic in self._subscribe_topics:
             client.subscribe(topic, qos=1)
         if self._on_connected_cb is not None:
             try:
                 self._on_connected_cb()
             except Exception:
-                pass
+                logger.exception("Error in on_connected callback")
 
     def _handle_message(
         self,
@@ -108,4 +123,4 @@ class PahoMqttTransport:
         try:
             self._on_message_cb(message.topic, message.payload)
         except Exception:
-            pass
+            logger.exception("Unhandled error while processing topic %s", message.topic)

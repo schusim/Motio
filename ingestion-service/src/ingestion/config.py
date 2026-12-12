@@ -29,6 +29,8 @@ class StorageConfig:
 
     url: str
     timeout_seconds: float = 5.0
+    devices_endpoint: str = "device"
+    sensors_endpoint: str = "sensor"
     measurements_endpoint: str = "measurement"
     errors_endpoint: str = "error"
     configs_endpoint: str = "config"
@@ -121,6 +123,16 @@ class ConfigLoader:
         return StorageConfig(
             url=url,
             timeout_seconds=timeout_seconds,
+            devices_endpoint=parser.get(
+                "storage", "devices_endpoint", fallback="device"
+            )
+            .strip()
+            .lstrip("/"),
+            sensors_endpoint=parser.get(
+                "storage", "sensors_endpoint", fallback="sensor"
+            )
+            .strip()
+            .lstrip("/"),
             measurements_endpoint=parser.get(
                 "storage",
                 "measurements_endpoint",
