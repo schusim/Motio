@@ -1,4 +1,4 @@
-''' be nice to the device ''' 
+"""be nice to the device"""
 
 import time
 
@@ -32,34 +32,48 @@ class Device:
     def run(self):
         self.client.start()
         while True:
-            #check if synced 
+            # check if synced
             if self.time_sync_done == False:
                 time.sleep(0.1)
                 continue
-            
-            #readout sensor
+
+            # readout sensor
             accel, ang_vel = self.sensor.get_current_values()
 
-            #create message
-            data_msg = measurement_message_imu(DEVICE_ID, SENSOR_ID,self.boot_counter,timestamp(),self.message_counter,accel,ang_vel)
+            # create message
+            data_msg = measurement_message_imu(
+                DEVICE_ID,
+                SENSOR_ID,
+                self.boot_counter,
+                timestamp(),
+                self.message_counter,
+                accel,
+                ang_vel,
+            )
 
-            self.client.publish(MEASUREMENT_TOPIC,data_msg)
+            self.client.publish(MEASUREMENT_TOPIC, data_msg)
             self.message_counter += 1
             time.sleep(1 / self.publish_rate)
 
-
     def config(self, recieved_data):
-        
-        request_id = recieved_data.get('request_id')
-        rate = recieved_data.get('publish_rate_hz')
-        current_time = recieved_data.get('time_utc') 
+
+        request_id = recieved_data.get("request_id")
+        rate = recieved_data.get("publish_rate_hz")
+        current_time = recieved_data.get("time_utc")
 
         if rate is None and current_time is None:
-            self.client.publish(ACK_TOPIC, ack_message_error(request_id, "data recieved is no good"))
+            self.client.publish(
+                ACK_TOPIC, ack_message_error(request_id, "data recieved is no good")
+            )
             return
 
-        if rate is not None and (not isinstance(rate, (int, float)) or rate <=0):
-            self.client.publish(ACK_TOPIC, ack_message_error(request_id, "publish_rate_hz must be positive - bob marley"))
+        if rate is not None and (not isinstance(rate, (int, float)) or rate <= 0):
+            self.client.publish(
+                ACK_TOPIC,
+                ack_message_error(
+                    request_id, "publish_rate_hz must be positive - bob marley"
+                ),
+            )
             return
 
         if rate is not None:

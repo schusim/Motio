@@ -17,7 +17,7 @@ if __name__ == "__main__":
     main()
 
 
-r'''
+r"""
 run mqtt docker from /mqtt-broker:
 docker compose up
 
@@ -31,4 +31,4 @@ mosquitto_pub -h localhost -t sensors/v1/esp32-01/imu/imu-01/config \-m '{"reque
 
 subscribe to measurement topic: 
 mosquitto_sub -h localhost -t 'sensors/v1/esp32-01/imu/imu-01/#' -v
-'''
+"""
