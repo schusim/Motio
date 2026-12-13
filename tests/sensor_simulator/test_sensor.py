@@ -1,6 +1,6 @@
 """thou shalt write tests - William Shakespeare"""
 
-from device_simulator.sensor import ImuSensor
+from sensor_simulator.sensor import ImuSensor
 
 
 def test_imu_sensor():

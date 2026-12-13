@@ -152,7 +152,22 @@ docker exec -it mosquitto mosquitto_pub -h localhost -p 1883 -t "sensors/v1/esp3
 If every thing runs correct the sented message shoult pop up in the Terminal 1.
 
 ---
+## Start docker
 
+Bevore you can start with the build of the docker you have to copy the file `.env.example` and rename it to `.env`. In this files are examples for the Passwords. You have to **change this Passwords** and save the file.
+
+Now you you can Build the docker image from the root directory:
+```bash
+docker compose up --build -d
+```
+After a sucessfull build you can start the docker:
+```bash
+docker compose up -d
+```
+To shut down the docker use:
+```bash
+docker compose down
+```
 
 ## Architecture 
 

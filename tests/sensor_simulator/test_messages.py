@@ -1,6 +1,6 @@
 """thou shalt write tests - William Shakespeare"""
 
-from device_simulator.messages import (
+from sensor_simulator.messages import (
     ack_message_error,
     ack_message_success,
     measurement_message_imu,

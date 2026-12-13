@@ -2,7 +2,7 @@
 
 import json
 
-from device_simulator.storage import boot_counter
+from sensor_simulator.storage import boot_counter
 
 # tmp_path creats a temporary filepath so it can test the funcion.
 

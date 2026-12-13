@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 
-from device_simulator.settings import BOOT_COUNTER_PATH
+from sensor_simulator.settings import BOOT_COUNTER_PATH
 
 path = Path(__file__).parent / BOOT_COUNTER_PATH
 

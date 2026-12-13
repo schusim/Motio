@@ -2,22 +2,22 @@
 
 import time
 
-from device_simulator.messages import (
+from sensor_simulator.messages import (
     ack_message_error,
     ack_message_success,
     measurement_message_imu,
     timestamp,
 )
-from device_simulator.mqtt_client import ACK_TOPIC, MEASUREMENT_TOPIC, MqttClient
-from device_simulator.sensor import ImuSensor
-from device_simulator.settings import (
+from sensor_simulator.mqtt_client import ACK_TOPIC, MEASUREMENT_TOPIC, MqttClient
+from sensor_simulator.sensor import ImuSensor
+from sensor_simulator.settings import (
     DEVICE_ID,
     HOST,
     PORT,
     PUBLISH_RATE_PER_SECOND,
     SENSOR_ID,
 )
-from device_simulator.storage import boot_counter
+from sensor_simulator.storage import boot_counter
 
 
 class Device:

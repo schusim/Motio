@@ -4,7 +4,7 @@ import json
 
 import paho.mqtt.client as mqtt
 
-from device_simulator.settings import DEVICE_ID, SENSOR_ID
+from sensor_simulator.settings import DEVICE_ID, SENSOR_ID
 
 BASE_TOPIC = f"sensors/v1/{DEVICE_ID}/imu/{SENSOR_ID}/"
 MEASUREMENT_TOPIC = BASE_TOPIC + "measurements"
