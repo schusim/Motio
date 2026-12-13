@@ -225,4 +225,4 @@ mqtt-broker/data/
 mqtt-broker/log/
 
 #bootcounter file from the sensor debice to avoid merge conflicts
-sensor_simulator/device_simulator/storage.json
+src/sensor_simulator/storage.json
