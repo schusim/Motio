@@ -9,8 +9,8 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Python-Code from ingestion-service/src/ copied to /app/src/ in the container
-COPY ingestion-service/src/ ./src/
+# Python-Code from src/ingestion-service/src/ copied to /app/src/ in the container
+COPY src/ingestion-service/src/ ./src/
 
 # Command to run the main.py script in the container
 CMD ["python", "src/main.py"]

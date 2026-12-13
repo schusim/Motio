@@ -6,7 +6,7 @@ The ingestion service (`src/main.py`) runs continuously: it connects to the
 Mosquitto MQTT broker using clean sessions, QoS 1, and automatic reconnect
 backoff; synchronises the sensor UTC clock on connect; validates incoming
 `measurements`, `errors`, and `config/ack` payloads against the
-[MQTT API Specification](../docs/API/MQTT/MQTT_API-Specification.md);
+[MQTT API Specification](../../docs/API/MQTT/MQTT_API-Specification.md);
 deduplicates `(boot_counter, message_counter)` pairs and `config/ack`
 `request_id`s; and forwards validated records to the configured PostgREST
 storage API.
@@ -29,7 +29,7 @@ flowchart TD
     ConfigMgr -->|"publish"| Transport
     Service -->|"save validated records"| Storage["PostgrestStorage (storage.py)"]
 
-    Storage -->|"POST /measurement, /error, /config"| PostgREST["PostgREST API"]
+    Storage -->|"GET/POST /device, /sensor, /measurement, /error, /config"| PostgREST["PostgREST API"]
 ```
 
 ### Module Overview
@@ -44,7 +44,7 @@ flowchart TD
 | [`src/ingestion/validator.py`](src/ingestion/validator.py) | Strict UTF-8 JSON and schema validation (IDs, counters, finite floats, UTC ISO-8601 timestamps, units, error codes). |
 | [`src/ingestion/tracker.py`](src/ingestion/tracker.py) | `StreamTracker` deduplicating `(boot_counter, message_counter)` pairs per `(device_id, sensor_id)`. |
 | [`src/ingestion/config_manager.py`](src/ingestion/config_manager.py) | Publishes sensor config commands (including UTC time sync) and deduplicates `config/ack` replies by `request_id`. |
-| [`src/ingestion/storage.py`](src/ingestion/storage.py) | `Storage` protocol, `PostgrestStorage` (HTTP POST to PostgREST), and `InMemoryStorage` for tests/dry runs. |
+| [`src/ingestion/storage.py`](src/ingestion/storage.py) | `Storage` protocol, `PostgrestStorage` (resolves integer device/sensor keys and persists via PostgREST), and `InMemoryStorage` for tests/dry runs. |
 | [`src/ingestion/service.py`](src/ingestion/service.py) | `IngestionService` orchestrator wiring MQTT transport, validation, tracking, config sync, and storage. |
 
 ## MQTT Topics & Storage Mapping
@@ -76,6 +76,8 @@ timing settings. Docker Compose mounts this file read-only into the container.
 | `[mqtt]` | `reconnect_max_delay` | `30` | Maximum reconnect backoff delay in seconds. |
 | `[storage]` | `url` | *(required)* | Base URL of the PostgREST API (e.g. `http://postgrest:3000`). |
 | `[storage]` | `timeout_seconds` | `5.0` | HTTP request timeout in seconds. |
+| `[storage]` | `devices_endpoint` | `device` | PostgREST endpoint used to look up / auto-register devices. |
+| `[storage]` | `sensors_endpoint` | `sensor` | PostgREST endpoint used to look up / auto-register sensors. |
 | `[storage]` | `measurements_endpoint` | `measurement` | PostgREST endpoint for measurements. |
 | `[storage]` | `errors_endpoint` | `error` | PostgREST endpoint for sensor errors. |
 | `[storage]` | `configs_endpoint` | `config` | PostgREST endpoint for config acknowledgements. |
@@ -89,7 +91,8 @@ file.
 
 | Variable | Description |
 | --- | --- |
-| `INGESTION_CONFIG` | Optional path to an alternative `config.ini` file (defaults to `ingestion-service/config/config.ini`). |
+| `INGESTION_CONFIG` | Optional path to an alternative `config.ini` file (defaults to `src/ingestion-service/config/config.ini`). |
+| `LOG_LEVEL` | Optional Python log level (defaults to `INFO`, e.g. `DEBUG`, `WARNING`). |
 | `MQTT_USERNAME` | Optional MQTT broker username. |
 | `MQTT_PASSWORD` | Optional MQTT broker password. |
 | `POSTGREST_AUTH_TOKEN` | Optional Bearer token for PostgREST (`Authorization: Bearer <token>`). |
@@ -97,8 +100,8 @@ file.
 
 ## Running with Docker Compose
 
-All services are started together via the root [`docker-compose.yml`](../docker-compose.yml).
-The image build installs [`requirements.txt`](../requirements.txt) from the
+All services are started together via the root [`docker-compose.yml`](../../docker-compose.yml).
+The image build installs [`requirements.txt`](../../requirements.txt) from the
 repository root. Rebuild after changing Python code or dependencies.
 `DOCKER_BUILDKIT=0` uses the classic builder so the command also works without
 the Buildx plugin:
@@ -126,19 +129,19 @@ Install runtime dependencies (or dev dependencies) and run `src/main.py`:
 
 ```bash
 pip install -r requirements.txt
-python3 ingestion-service/src/main.py
+python3 src/ingestion-service/src/main.py
 ```
 
 To use a custom configuration file (for example pointing to `localhost` instead
 of container hostnames):
 
 ```bash
-INGESTION_CONFIG=/path/to/local-config.ini python3 ingestion-service/src/main.py
+INGESTION_CONFIG=/path/to/local-config.ini python3 src/ingestion-service/src/main.py
 ```
 
 ## Development & Tests
 
-Install development dependencies from [`requirements-dev.txt`](../requirements-dev.txt):
+Install development dependencies from [`requirements-dev.txt`](../../requirements-dev.txt):
 
 ```bash
 pip install -r requirements-dev.txt
@@ -147,13 +150,13 @@ pip install -r requirements-dev.txt
 Run unit tests:
 
 ```bash
-python3 -m pytest ingestion-service/tests -v
+python3 -m pytest src/ingestion-service/tests -v
 ```
 
 Run linting, formatting checks, and type checking (as configured in CI):
 
 ```bash
-ruff check ingestion-service
-ruff format --check ingestion-service
-mypy ingestion-service/src ingestion-service/tests
+ruff check src/ingestion-service
+ruff format --check src/ingestion-service
+mypy src/ingestion-service/src src/ingestion-service/tests
 ```
