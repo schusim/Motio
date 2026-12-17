@@ -1,0 +1,59 @@
+body { background: #f4f7fb; color: #16243b; }
+.nicegui-content { padding: 0; gap: 0; }
+.nicegui-card {
+    border: 1px solid #dce4ee;
+    border-radius: 14px;
+    box-shadow: 0 3px 8px #15213a06;
+}
+.reading-header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    row-gap: 4px;
+}
+.nicegui-grid { container-type: inline-size; }
+.axis-value { font-size: clamp(15px, 6cqw, 28px); letter-spacing: -0.05em; }
+.cell-label { display: none; }
+.q-btn { border-radius: 8px; }
+.q-table th { background: #f8fafd; color: #52647c; font-weight: 600; }
+.q-table td { font-variant-numeric: tabular-nums; }
+.q-table__bottom--nodata {
+    min-height: 120px;
+    justify-content: center;
+    gap: 8px;
+    color: #52647c;
+    font-size: 14px;
+}
+
+/* Keep each sample and its axis labels together on narrow screens. */
+@media (max-width: 900px) {
+    .q-table thead { display: none; }
+    .q-table tbody tr {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        padding: 16px;
+        height: auto;
+        border-top: 1px solid #dce4ee;
+    }
+    .q-table tbody td {
+        height: auto;
+        padding: 0;
+        border: none;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+    .q-table td:first-child, .q-table td.code, .q-table td.message { grid-column: 1 / -1; }
+    .cell-label {
+        display: block;
+        color: #52647c;
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 480px) {
+    .q-tab { padding: 0 8px; }
+    .export.q-btn { padding: 6px 10px; }
+    .export .q-btn__content { font-size: 0; }
+    .export .q-icon { font-size: 22px; margin: 0; }
+}
