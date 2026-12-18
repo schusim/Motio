@@ -16,5 +16,3 @@
 
 requests==2.34.2
 paho-mqtt==2.1.0
-
-
