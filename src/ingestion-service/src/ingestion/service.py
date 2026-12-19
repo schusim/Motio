@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import logging
-from threading import Event
+import time
+from collections.abc import Callable
+from threading import Event, Lock
 from typing import TYPE_CHECKING
 
 from ingestion.config import IngestionConfig
@@ -32,6 +34,9 @@ class IngestionService:
         config_manager: ConfigManager,
         transport: MqttTransport,
         sync_time_on_connect: bool = True,
+        sync_retry_interval_seconds: float = 5.0,
+        stream_timeout_seconds: float = 15.0,
+        monotonic_fn: Callable[[], float] | None = None,
     ) -> None:
         self._topics = topics
         self._validator = validator
@@ -40,6 +45,13 @@ class IngestionService:
         self._config_manager = config_manager
         self._transport = transport
         self._sync_time_on_connect = sync_time_on_connect
+        self._sync_retry_interval_seconds = sync_retry_interval_seconds
+        self._stream_timeout_seconds = stream_timeout_seconds
+        self._monotonic = monotonic_fn or time.monotonic
+        self._sync_lock = Lock()
+        self._connected = False
+        self._sensor_synced = False
+        self._last_activity_at: float | None = None
 
     @classmethod
     def from_config(
@@ -47,6 +59,7 @@ class IngestionService:
         config: IngestionConfig,
         storage: Storage | None = None,
         transport: MqttTransport | None = None,
+        monotonic_fn: Callable[[], float] | None = None,
     ) -> IngestionService:
         """Wire all components from an IngestionConfig instance."""
         topics = TopicSet.from_prefix(config.mqtt.topic_prefix)
@@ -95,6 +108,9 @@ class IngestionService:
             config_manager=config_manager,
             transport=resolved_transport,
             sync_time_on_connect=config.timing.sync_time_on_connect,
+            sync_retry_interval_seconds=config.timing.sync_retry_interval_seconds,
+            stream_timeout_seconds=config.timing.stream_timeout_seconds,
+            monotonic_fn=monotonic_fn,
         )
         service_ref.append(service)
         return service
@@ -110,13 +126,50 @@ class IngestionService:
 
     def on_connected(self) -> None:
         """Sync sensor clock on broker (re)connect."""
+        with self._sync_lock:
+            self._connected = True
+            self._sensor_synced = False
         if self._sync_time_on_connect:
-            request = self._config_manager.sync_time()
-            logger.info(
-                "Published UTC time sync to %s (request_id=%s)",
-                self._topics.config,
-                request.request_id,
-            )
+            self._publish_time_sync()
+
+    def check_time_sync(self) -> bool:
+        """Re-send UTC time sync when the sensor has not synced or went silent."""
+        if not self._sync_time_on_connect:
+            return False
+
+        now = self._monotonic()
+        with self._sync_lock:
+            if not self._connected:
+                return False
+            if self._sensor_synced:
+                if (
+                    self._stream_timeout_seconds > 0
+                    and self._last_activity_at is not None
+                    and now - self._last_activity_at >= self._stream_timeout_seconds
+                ):
+                    logger.info(
+                        "No sensor activity for %.1fs; re-sending UTC time sync.",
+                        now - self._last_activity_at,
+                    )
+                    self._sensor_synced = False
+                else:
+                    return False
+
+        self._publish_time_sync()
+        return True
+
+    def _publish_time_sync(self) -> None:
+        request = self._config_manager.sync_time()
+        logger.info(
+            "Published UTC time sync to %s (request_id=%s)",
+            self._topics.config,
+            request.request_id,
+        )
+
+    def _mark_sensor_synced(self) -> None:
+        with self._sync_lock:
+            self._sensor_synced = True
+            self._last_activity_at = self._monotonic()
 
     def handle_message(self, topic: str, payload: bytes) -> None:
         """Route, validate, track, and persist an incoming MQTT message."""
@@ -138,12 +191,17 @@ class IngestionService:
         """Start ingestion and block until stop_event is set."""
         self.start()
         try:
-            stop_event.wait()
+            if self._sync_time_on_connect and self._sync_retry_interval_seconds > 0:
+                while not stop_event.wait(timeout=self._sync_retry_interval_seconds):
+                    self.check_time_sync()
+            else:
+                stop_event.wait()
         finally:
             self.stop()
 
     def _handle_measurement(self, payload: bytes) -> None:
         measurement = self._validator.parse_measurement(payload)
+        self._mark_sensor_synced()
         if self._tracker.is_duplicate_measurement(measurement):
             logger.debug(
                 "Skipping duplicate measurement (boot=%d, msg=%d)",
@@ -184,6 +242,8 @@ class IngestionService:
 
     def _handle_config_ack(self, payload: bytes) -> None:
         ack = self._validator.parse_config_ack(payload)
+        if ack.status == "ok":
+            self._mark_sensor_synced()
         if not self._config_manager.handle_ack(ack):
             logger.debug(
                 "Skipping duplicate config/ack (request_id=%s)", ack.request_id

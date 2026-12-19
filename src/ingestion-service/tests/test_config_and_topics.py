@@ -57,7 +57,9 @@ def test_config_loader_full_ini_and_env_secrets(tmp_path: Path) -> None:
         "errors_endpoint = errors\n"
         "configs_endpoint = configs\n\n"
         "[timing]\n"
-        "sync_time_on_connect = false\n",
+        "sync_time_on_connect = false\n"
+        "sync_retry_interval_seconds = 2.5\n"
+        "stream_timeout_seconds = 30\n",
         encoding="utf-8",
     )
 
@@ -86,6 +88,8 @@ def test_config_loader_full_ini_and_env_secrets(tmp_path: Path) -> None:
     assert config.storage.auth_token == "jwt-token"
 
     assert config.timing.sync_time_on_connect is False
+    assert config.timing.sync_retry_interval_seconds == 2.5
+    assert config.timing.stream_timeout_seconds == 30.0
 
 
 def test_config_loader_defaults_and_missing_file(tmp_path: Path) -> None:
@@ -105,6 +109,8 @@ def test_config_loader_defaults_and_missing_file(tmp_path: Path) -> None:
 
     config = ConfigLoader.load(ini_file, env={"STORAGE_AUTH_TOKEN": "alt-token"})
     assert config.timing.sync_time_on_connect is True
+    assert config.timing.sync_retry_interval_seconds == 5.0
+    assert config.timing.stream_timeout_seconds == 15.0
     assert config.storage.auth_token == "alt-token"
 
 
