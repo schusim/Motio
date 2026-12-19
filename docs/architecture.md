@@ -41,10 +41,8 @@ flowchart TB
         db[("Database<br/>[Container: PostgreSQL]<br/>Stores measurements & logs")]
     end
 
-    subgraph docker3 ["Docker 3"]
-        api["API / Backend Service<br/>[Container: Python]<br/>Handles user requests"]
-        present["Presentation (MPL)<br/>[Container: Python]<br/>Visualizes sensor data"]
-    end
+    api["PostgREST<br/>[Container: REST API]<br/>Handles user requests"]
+    present["Presentation (NiceGUI)<br/>[Container: Python]<br/>Displays measurements and errors"]
 
     iot -->|"Publish [MQTT]"| mqtt
     mqtt -->|"Messages & Events"| collector
@@ -95,7 +93,7 @@ flowchart TB
     subgraph ApiService ["API / Backend Service [Container: Python]"]
         router["HTTP Server / Router<br/>[Component]<br/>Receives HTTP requests"]
         retriever["Data Retriever<br/>[Component]<br/>Queries and prepares data"]
-        present["Presentation (MPL)<br/>[External / Client]"] -->|"HTTP Request"| router
+        present["Presentation (NiceGUI)<br/>[External / Client]"] -->|"HTTP Request"| router
     end
 
     
@@ -125,16 +123,16 @@ sequenceDiagram
     participant MQTT as MQTT-Broker
     participant Client as Python Client
     participant DB as PostgreSQL Database
-    participant backend as Python backend
-    participant MPL as Presentation (MPL)
+    participant backend as PostgREST
+    participant UI as Presentation (NiceGUI)
 
     IoT->>MQTT: Publish sensor payload (xxx, yyy, zzz...)
     MQTT->>Client: Forward MQTT message
     Client->>DB: Insert measurement (SQL API)
     Note over Client,DB: Data is safely stored over time
-    MPL->>backend: HTTP Request for data
+    UI->>backend: HTTP Request for data
     backend->>DB: Query measurements
     DB-->>backend: Return raw data
-    backend-->>MPL: HTTP Response (JSON)
-    MPL->Render: Render chart for user
+    backend-->>UI: HTTP Response (JSON)
+    UI->>UI: Display latest reading and history
 ```

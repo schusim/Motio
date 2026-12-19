@@ -17,6 +17,7 @@ services:
     environment:
       POSTGRES_DB: mydb
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGREST_DB_PASSWORD: ${POSTGREST_DB_PASSWORD}
     volumes:
       - db_data:/var/lib/postgresql/data
       - ./database/init:/docker-entrypoint-initdb.d:ro
@@ -42,7 +43,7 @@ services:
   postgrest:
     image: postgrest/postgrest:v12.2.3
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     environment:
       PGRST_DB_URI: "postgres://authenticator:${POSTGREST_DB_PASSWORD}@db:5432/mydb"
       PGRST_DB_SCHEMAS: "public"
@@ -52,6 +53,21 @@ services:
       - iot-net
     depends_on:
       - db
+    restart: on-failure
+
+  frontend:
+    build:
+      context: .
+      dockerfile: src/frontend/Dockerfile
+    environment:
+      POSTGREST_URL: http://postgrest:3000
+      GUI_HOST: 0.0.0.0
+    ports:
+      - "127.0.0.1:8080:8080"
+    networks:
+      - iot-net
+    depends_on:
+      - postgrest
 
   device-simulator:
     build:
