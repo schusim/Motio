@@ -1,4 +1,4 @@
-"""Read recent IMU records through PostgREST, without database credentials."""
+"""Read recent IMU records through PostgREST"""
 
 import csv
 import os
@@ -30,13 +30,13 @@ def fetch_records(table: Literal["measurement", "error"]) -> list[dict]:
     response.raise_for_status()
     records = response.json()
     if not isinstance(records, list):
-        raise TypeError("Expected a list of PostgREST records")
+        raise TypeError("Not list of PostgREST records!")
 
     rows = []
     for record in records:
         timestamp = record["timestamp"]
         if timestamp is None and table == "measurement":
-            raise ValueError("Measurement timestamp is missing")
+            raise ValueError("timestasmp missing!")
         row = {
             "id": record[f"{table}_id"],
             "device_id": record["device_id"],
@@ -54,10 +54,10 @@ def fetch_records(table: Literal["measurement", "error"]) -> list[dict]:
         }
         data = record["data"]
         if not isinstance(data, dict):
-            raise TypeError("Expected a JSON object in data")
+            raise TypeError("NOT JSON data!")
         if table == "measurement":
             if data.get("unit", "m/s^2") != "m/s^2":
-                raise ValueError("Unexpected acceleration unit")
+                raise ValueError("unnknown accel unit")
             for field, prefix in (("value", "accel"), ("angular_velocity", "gyro")):
                 for axis in "xyz":
                     value = data[field][axis]

@@ -61,7 +61,7 @@ def dashboard() -> None:
                 run.io_bound(fetch_records, "error"),
             )
         except (requests.RequestException, ValueError, KeyError, TypeError) as exc:
-            logger.warning("Could not load IMU records: %s", exc)
+            logger.warning("Could not load IMU data: %s", exc)
             status.set_text("Refresh failed")
             warning.set_visibility(True)
             return
@@ -91,6 +91,7 @@ def dashboard() -> None:
                 measurements_csv(measurements.rows), "imu-measurements.csv", "text/csv"
             )
 
+    # astra make pretty
     ui.colors(primary="#245cdb")
     ui.add_css(Path(__file__).with_name("style.css"))
     with (

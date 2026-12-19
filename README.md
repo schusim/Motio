@@ -1,4 +1,25 @@
-# IMU Motion Logger
+# MotIO
+
+<!--toc:start-->
+- [MotIO](#motio)
+  - [TLDR](#tldr)
+  - [Team](#team)
+  - [Idea](#idea)
+  - [Scope](#scope)
+    - [In version 1](#in-version-1)
+    - [Not in version 1 (Ideas for the future)](#not-in-version-1-ideas-for-the-future)
+  - [Project Organization](#project-organization)
+  - [Development Process and Community Rules](#development-process-and-community-rules)
+    - [Git](#git)
+    - [Commit messages](#commit-messages)
+    - [Branch Naming convention](#branch-naming-convention)
+  - [MQTT Broker (Docker)](#mqtt-broker-docker)
+  - [Start docker](#start-docker)
+  - [NiceGUI dashboard](#nicegui-dashboard)
+  - [Architecture](#architecture)
+<!--toc:end-->
+
+## TLDR 
 
 An ESP equipped with an IMU (Inertial Measurement Unit) publishes acceleration and velocity data to an MQTT broker. Our Python application subscribes to these messages, stores them in a database, exposes the data via a REST API, and supports CSV exports.
 
@@ -169,7 +190,24 @@ To shut down the docker use:
 docker compose down
 ```
 
+## NiceGUI dashboard
+
+Simple frontend to view recorded data and errors. 
+
+Python Dependencies: NiceGUI 
+Requires Postgrest container to run.
+
+Just postgrest + frontend:
+```bash
+docker compose up --build -d frontend
+```
+
+Open [http://localhost:8080](http://localhost:8080).
+**Refresh** loads the latest 50 acceleration measurements and 50 sensor errors from PostgREST.
+**Export CSV** downloads all loaded measurements, including rows on other pages. Times are UTC, acceleration is in `m/s^2`, and angular velocity is in `deg/s`.
+
+The API URL, timeout and row limit are in [`src/frontend/config.ini`](src/frontend/config.ini).
+
 ## Architecture 
 
 - C4 can be found [here](docs/architecture.md)  
-
