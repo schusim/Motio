@@ -122,10 +122,12 @@ class IngestionService:
         """Route, validate, track, and persist an incoming MQTT message."""
         try:
             if topic == self._topics.measurements:
+                print("handle measurement")
                 self._handle_measurement(payload)
             elif topic == self._topics.errors:
                 self._handle_error(payload)
             elif topic == self._topics.config_ack:
+                print("handle config ack")
                 self._handle_config_ack(payload)
             else:
                 logger.debug("Ignoring message on unexpected topic: %s", topic)
