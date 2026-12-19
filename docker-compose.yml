@@ -82,6 +82,23 @@ services:
     restart: on-failure
     stop_signal: SIGINT
 
+  ingestion-service:
+    build:
+      context: .
+      dockerfile: src/ingestion-service/Dockerfile
+    init: true
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ./src/ingestion-service/config/config.ini:/app/config/config.ini:ro
+    networks:
+      - iot-net
+    depends_on:
+      - mosquitto
+      - postgrest
+
 networks:
   iot-net:
     driver: bridge
