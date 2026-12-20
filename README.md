@@ -42,10 +42,10 @@ An ESP equipped with an IMU (Inertial Measurement Unit) publishes acceleration a
 
 | Component | Implementation |
 |---|---|
-| **1. Data Source** | An ESP32 or Raspberry Pi Pico W with an IMU periodically publishes measurement data to an MQTT topic. A **simulator** sends the same message format so the app can be developed and tested without hardware and started via `docker compose up`. If the broker goes down, the app logs the error and reconnects later. 
-| **2. Storage** | Results and events are written to a database through a storage interface. The data persists across container restarts. |
+| **1. Data Source** | An ESP32 or Raspberry Pi Pico W with an IMU periodically publishes measurement data to an MQTT topic. A mockup device sends the same message format so the app can be developed and tested without hardware and started via `docker compose up`. If the broker goes down, the app logs the error and reconnects later. 
+| **2. Storage** | Results and events are written to a database through a storage interface. Data persists across container restarts. |
 | **3. Output** | A REST API for querying measurements and events for frontend visualization, plus CSV export |
-| **4. Konfiguration** | Settings (broker, topics, thresholds, window size, DB) are stored in `config.ini`, while credentials (MQTT password, DB password) are kept solely in `.env`. |
+| **4. Configuration** | Settings (broker, topics, thresholds, window size, DB) are stored in `config.ini`, while credentials (MQTT password, DB password) are kept solely in `.env`. |
 
 ```mermaid
 flowchart LR
@@ -170,14 +170,14 @@ Terminal 2 - send testmessage:
 ```bash
 docker exec -it mosquitto mosquitto_pub -h localhost -p 1883 -t "sensors/v1/esp32-01/imu/imu-01/measurements" -m '{"device_id":"esp32-01","sensor_id":"imu-01","message_counter":0,"boot_counter":1}'
 ```
-If every thing runs correct the sented message shoult pop up in the Terminal 1.
+If every thing runs correct the sended message should pop up in the terminal 1.
 
 ---
 ## Start docker
 
-Bevore you can start with the build of the docker you have to copy the file `.env.example` and rename it to `.env`. In this files are examples for the Passwords. You have to **change this Passwords** and save the file.
+Before you can start with the build of the docker you have to copy the file `.env.example` and rename it to `.env`. this file has examples for passwords. You have to **change this Passwords** and save the file.
 
-Now you you can Build the docker image from the root directory:
+Now you can Build the docker image from the root directory:
 ```bash
 docker compose up --build -d
 ```
