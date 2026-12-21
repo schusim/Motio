@@ -176,13 +176,17 @@ If every thing runs correct the sented message shoult pop up in the Terminal 1.
 ## Start docker
 
 For a new setup, create `.env` from `.env.example` and replace both example database passwords.
-Run the token issuer with [uv](https://docs.astral.sh/uv/) before starting Compose.
+Run the token issuer before starting Compose.
 It generates a signing secret if needed and writes a 90-day ingestion JWT to `.env`.
 Only PostgREST receives the signing secret. Anonymous dashboard requests are read-only.
+Threre is one in .env.example that should work for demonstrations.
 
 From the repository root:
 ```bash
-uv run database/issue_token.py
+python -m venv .venv 
+source .venv/bin/activate 
+python -m pip -r install requirements.txt 
+python database/issue_token.py
 docker compose up --build -d
 ```
 
