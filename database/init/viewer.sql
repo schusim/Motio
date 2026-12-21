@@ -11,6 +11,10 @@ WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'ingestion') \gexec
 SELECT format('CREATE ROLE authenticator NOINHERIT LOGIN PASSWORD %L', :'password')
 WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'authenticator') \gexec
 
+-- Keep the password in sync on existing volumes (e.g. after a .env change).
+SELECT format('ALTER ROLE authenticator WITH LOGIN PASSWORD %L', :'password')
+WHERE EXISTS (SELECT FROM pg_roles WHERE rolname = 'authenticator') \gexec
+
 GRANT anon, ingestion TO authenticator;
 GRANT USAGE ON SCHEMA public TO anon, ingestion;
 

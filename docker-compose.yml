@@ -89,7 +89,7 @@ services:
     init: true
     restart: unless-stopped
     environment:
-      POSTGREST_AUTH_TOKEN: "${POSTGREST_AUTH_TOKEN:-${STORAGE_AUTH_TOKEN:?Run uv run database/issue_token.py first}}"
+      POSTGREST_AUTH_TOKEN: "${POSTGREST_AUTH_TOKEN:?Run uv run database/issue_token.py first}"
       MQTT_USERNAME: ${MQTT_USERNAME:-}
       MQTT_PASSWORD: ${MQTT_PASSWORD:-}
       INGESTION_CONFIG: ${INGESTION_CONFIG:-}

@@ -185,7 +185,7 @@ From the repository root:
 ```bash
 python -m venv .venv 
 source .venv/bin/activate 
-python -m pip -r install requirements.txt 
+python -m pip install -r requirements.txt 
 python database/issue_token.py
 docker compose up --build -d
 ```
