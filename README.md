@@ -175,16 +175,32 @@ If every thing runs correct the sended message should pop up in the terminal 1.
 ---
 ## Start docker
 
+For a new setup, create `.env` from `.env.example` and replace both example database passwords.
+Run the token issuer before starting Compose.
+It generates a signing secret if needed and writes a 90-day ingestion JWT to `.env`.
+Only PostgREST receives the signing secret. Anonymous dashboard requests are read-only.
+Threre is one in .env.example that should work for demonstrations.
+
+From the repository root:
 Before you can start with the build of the docker you have to copy the file `.env.example` and rename it to `.env`. this file has examples for passwords. You have to **change this Passwords** and save the file.
 
 Now you can Build the docker image from the root directory:
 ```bash
+python -m venv .venv 
+source .venv/bin/activate 
+python -m pip install -r requirements.txt 
+python database/issue_token.py
 docker compose up --build -d
 ```
-After a sucessfull build you can start the docker:
+
+For an existing database volume, apply the grants once without resetting the data:
 ```bash
-docker compose up -d
+docker compose exec db psql -U postgres -d mydb -v ON_ERROR_STOP=1 -f /docker-entrypoint-initdb.d/viewer.sql
 ```
+
+Before token expiry, rerun `uv run database/issue_token.py` followed by
+`docker compose up -d postgrest ingestion-service` to load the renewed credentials.
+
 To shut down the docker use:
 ```bash
 docker compose down

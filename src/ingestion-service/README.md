@@ -95,11 +95,12 @@ file.
 | `LOG_LEVEL` | Optional Python log level (defaults to `INFO`, e.g. `DEBUG`, `WARNING`). |
 | `MQTT_USERNAME` | Optional MQTT broker username. |
 | `MQTT_PASSWORD` | Optional MQTT broker password. |
-| `POSTGREST_AUTH_TOKEN` | Optional Bearer token for PostgREST (`Authorization: Bearer <token>`). |
+| `POSTGREST_AUTH_TOKEN` | Bearer token required for database writes. Generate with `uv run database/issue_token.py` from the repository root. |
 | `STORAGE_AUTH_TOKEN` | Fallback Bearer token if `POSTGREST_AUTH_TOKEN` is unset. |
 
 ## Running with Docker Compose
 
+Follow the [initial setup and token renewal instructions](../../README.md#start-docker) first.
 All services are started together via the root [`docker-compose.yml`](../../docker-compose.yml).
 The image build installs [`requirements.txt`](../../requirements.txt) from the
 repository root. Rebuild after changing Python code or dependencies.

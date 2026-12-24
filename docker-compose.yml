@@ -88,9 +88,12 @@ services:
       dockerfile: src/ingestion-service/Dockerfile
     init: true
     restart: unless-stopped
-    env_file:
-      - path: .env
-        required: false
+    environment:
+      POSTGREST_AUTH_TOKEN: "${POSTGREST_AUTH_TOKEN:?Run uv run database/issue_token.py first}"
+      MQTT_USERNAME: ${MQTT_USERNAME:-}
+      MQTT_PASSWORD: ${MQTT_PASSWORD:-}
+      INGESTION_CONFIG: ${INGESTION_CONFIG:-}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
     volumes:
       - ./src/ingestion-service/config/config.ini:/app/config/config.ini:ro
     networks:
