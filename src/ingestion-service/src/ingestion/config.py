@@ -42,6 +42,8 @@ class TimingConfig:
     """Sensor time synchronization settings."""
 
     sync_time_on_connect: bool = True
+    sync_retry_interval_seconds: float = 5.0
+    stream_timeout_seconds: float = 15.0
 
 
 @dataclass(frozen=True)
@@ -158,4 +160,22 @@ class ConfigLoader:
             "sync_time_on_connect",
             fallback=True,
         )
-        return TimingConfig(sync_time_on_connect=sync_on_connect)
+        sync_retry_interval = parser.getfloat(
+            "timing",
+            "sync_retry_interval_seconds",
+            fallback=5.0,
+        )
+        stream_timeout = parser.getfloat(
+            "timing",
+            "stream_timeout_seconds",
+            fallback=15.0,
+        )
+        if sync_retry_interval < 0:
+            raise ValueError("timing.sync_retry_interval_seconds must be non-negative.")
+        if stream_timeout < 0:
+            raise ValueError("timing.stream_timeout_seconds must be non-negative.")
+        return TimingConfig(
+            sync_time_on_connect=sync_on_connect,
+            sync_retry_interval_seconds=sync_retry_interval,
+            stream_timeout_seconds=stream_timeout,
+        )
