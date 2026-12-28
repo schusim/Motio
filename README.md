@@ -47,17 +47,44 @@ An ESP equipped with an IMU (Inertial Measurement Unit) publishes acceleration a
 | **3. Output** | A REST API for querying measurements and events for frontend visualization, plus CSV export |
 | **4. Configuration** | Settings (broker, topics, thresholds, window size, DB) are stored in `config.ini`, while credentials (MQTT password, DB password) are kept solely in `.env`. |
 
+
 ```mermaid
 flowchart LR
-    ESP["ESP32 + IMU<br/>or Simulator"] -->|MQTT| BRK["MQTT Broker"]
-    subgraph Docker Compose
-        BRK --> SRC["1. Data Source<br/>MQTT Subscriber"]
-        SRC --> STO["2. Storage Interface"]
-        STO --> DB[("Database")]
-        DB --> OUT["3. Output<br/>REST API, UI"]
-    end
-```
+    ESP["ESP32 + IMU<br/>(hardware)"]
+    USER["Web browser"]
 
+    subgraph COMPOSE["Docker Compose"]
+        subgraph C_SIM["🐳 Device Simulator"]
+            SIM["Simulated ESP32 + IMU"]
+        end
+        subgraph C_BRK["🐳 Mosquitto"]
+            BRK["MQTT broker"]
+        end
+        subgraph C_ING["🐳 Ingestion Service"]
+            ING["Process MQTT messages"]
+        end
+        subgraph C_API["🐳 Postgrest"]
+            API["REST API"]
+        end
+        subgraph C_DB["🐳 DB"]
+            DB[("PostgreSQL")]
+        end
+        subgraph C_UI["🐳 Frontend"]
+            UI["NiceGUI dashboard"]
+        end
+    end
+
+    ESP <-->|"MQTT"| BRK
+    SIM <-->|"MQTT"| BRK
+    BRK <-->|"MQTT"| ING
+    ING -->|"HTTP POST + JWT"| API
+    API <-->|SQL| DB
+    UI -->|"HTTP"| API
+    USER -->|HTTP| UI
+
+    classDef container fill:#e8f4fd,stroke:#2496ed,stroke-width:2px,color:#0b3d66
+    class C_SIM,C_BRK,C_ING,C_API,C_DB,C_UI container
+```
 ---
 
 ## Scope
