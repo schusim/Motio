@@ -63,8 +63,7 @@ flowchart LR
 ## Scope
 
 ### In version 1
-- A sensor node (ESP32) sends raw data (acceleration, angular rate) at a fixed interval via MQTT
-- Simulator with an identical message format
+- A sensor node (ESP32) sends raw data (acceleration, angular rate) at a fixed interval via MQTT -> Simulator with an identical message format
 - MQTT configuration of the sensor node: transmission frequency and time synchronization with acknowledgment
 - Python app: receive, validate, process, and store MQTT messages
 - Database with an interchangeable storage interface
@@ -175,21 +174,14 @@ If every thing runs correct the sended message should pop up in the terminal 1.
 ---
 ## Start docker
 
-For a new setup, create `.env` from `.env.example` and replace both example database passwords.
-Run the token issuer before starting Compose.
-It generates a signing secret if needed and writes a 90-day ingestion JWT to `.env`.
-Only PostgREST receives the signing secret. Anonymous dashboard requests are read-only.
-Threre is one in .env.example that should work for demonstrations.
+For a new setup, create `.env` from `.env.example` and replace both example database passwords. Run the token issuer before starting Compose; it generates a signing secret if needed and writes a 90-day ingestion JWT to `.env`. Only PostgREST receives the signing secret. Anonymous dashboard requests are read-only. `.env.example` includes a signing secret for demonstrations.
 
-From the repository root:
-Before you can start with the build of the docker you have to copy the file `.env.example` and rename it to `.env`. this file has examples for passwords. You have to **change this Passwords** and save the file.
-
-Now you can Build the docker image from the root directory:
+You can Build the docker image from the root directory:
 ```bash
-python -m venv .venv 
+python3 -m venv .venv 
 source .venv/bin/activate 
-python -m pip install -r requirements.txt 
-python database/issue_token.py
+python3 -m pip install -r requirements.txt 
+python3 database/issue_token.py
 docker compose up --build -d
 ```
 
@@ -205,7 +197,7 @@ To shut down the docker use:
 ```bash
 docker compose down
 ```
-
+---
 ## NiceGUI dashboard
 
 Simple frontend to view recorded data and errors. 
@@ -223,6 +215,7 @@ Open [http://localhost:8080](http://localhost:8080).
 **Export CSV** downloads all loaded measurements, including rows on other pages. Times are UTC, acceleration is in `m/s^2`, and angular velocity is in `deg/s`.
 
 The API URL, timeout and row limit are in [`src/frontend/config.ini`](src/frontend/config.ini).
+
 
 ## Architecture 
 
