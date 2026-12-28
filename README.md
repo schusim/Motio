@@ -14,8 +14,8 @@
     - [Commit messages](#commit-messages)
     - [Branch Naming convention](#branch-naming-convention)
   - [MQTT Broker (Docker)](#mqtt-broker-docker)
-  - [NiceGUI dashboard](#nicegui-dashboard)
   - [Start docker](#start-docker)
+  - [NiceGUI dashboard](#nicegui-dashboard)
   - [Architecture](#architecture)
 <!--toc:end-->
 
@@ -172,24 +172,6 @@ docker exec -it mosquitto mosquitto_pub -h localhost -p 1883 -t "sensors/v1/esp3
 If every thing runs correct the sended message should pop up in the terminal 1.
 
 ---
-## NiceGUI dashboard
-
-Simple frontend to view recorded data and errors. 
-
-Python Dependencies: NiceGUI 
-Requires Postgrest container to run.
-
-Just postgrest + frontend:
-```bash
-docker compose up --build -d frontend
-```
-
-Open [http://localhost:8080](http://localhost:8080).
-**Refresh** loads the latest 50 acceleration measurements and 50 sensor errors from PostgREST.
-**Export CSV** downloads all loaded measurements, including rows on other pages. Times are UTC, acceleration is in `m/s^2`, and angular velocity is in `deg/s`.
-
-The API URL, timeout and row limit are in [`src/frontend/config.ini`](src/frontend/config.ini).
-
 ## Start docker
 
 For a new setup, create `.env` from `.env.example` and replace both example database passwords. Run the token issuer before starting Compose; it generates a signing secret if needed and writes a 90-day ingestion JWT to `.env`. Only PostgREST receives the signing secret. Anonymous dashboard requests are read-only. `.env.example` includes a signing secret for demonstrations.
@@ -215,6 +197,25 @@ To shut down the docker use:
 ```bash
 docker compose down
 ```
+---
+## NiceGUI dashboard
+
+Simple frontend to view recorded data and errors. 
+
+Python Dependencies: NiceGUI 
+Requires Postgrest container to run.
+
+Just postgrest + frontend:
+```bash
+docker compose up --build -d frontend
+```
+
+Open [http://localhost:8080](http://localhost:8080).
+**Refresh** loads the latest 50 acceleration measurements and 50 sensor errors from PostgREST.
+**Export CSV** downloads all loaded measurements, including rows on other pages. Times are UTC, acceleration is in `m/s^2`, and angular velocity is in `deg/s`.
+
+The API URL, timeout and row limit are in [`src/frontend/config.ini`](src/frontend/config.ini).
+
 
 ## Architecture 
 
