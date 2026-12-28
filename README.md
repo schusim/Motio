@@ -146,9 +146,9 @@ If you use `!`, you can skip the footer. Then the description must explain the b
 Branch names use the same types as commit messages. So a branch and its commits describe the work in the same way.
 
 ## MQTT Broker (Docker)
-The MQTT-Broker runs as a ontainer with **Eclipse Mosquitto** (`eclipse-mosquitto:2.1.4-alpine`) on the shared Docker network `iot-net` and listens on port `1883`.
+The MQTT-Broker runs as a container with **Eclipse Mosquitto** (`eclipse-mosquitto:2.1.4-alpine`) on the shared Docker network `iot-net` and listens on port `1883`.
 
-**Start the docker with the mqtt-brocker:**
+**Start the docker with the mqtt-broker:**
 ```bash
 docker compose up -d
 docker compose ps
