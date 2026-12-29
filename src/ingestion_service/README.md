@@ -91,7 +91,7 @@ file.
 
 | Variable | Description |
 | --- | --- |
-| `INGESTION_CONFIG` | Optional path to an alternative `config.ini` file (defaults to `src/ingestion-service/config/config.ini`). |
+| `INGESTION_CONFIG` | Optional path to an alternative `config.ini` file (defaults to `src/ingestion_service/config/config.ini`). |
 | `LOG_LEVEL` | Optional Python log level (defaults to `INFO`, e.g. `DEBUG`, `WARNING`). |
 | `MQTT_USERNAME` | Optional MQTT broker username. |
 | `MQTT_PASSWORD` | Optional MQTT broker password. |
@@ -130,14 +130,14 @@ Install runtime dependencies (or dev dependencies) and run `src/main.py`:
 
 ```bash
 pip install -r requirements.txt
-python3 src/ingestion-service/src/main.py
+python3 src/ingestion_service/src/main.py
 ```
 
 To use a custom configuration file (for example pointing to `localhost` instead
 of container hostnames):
 
 ```bash
-INGESTION_CONFIG=/path/to/local-config.ini python3 src/ingestion-service/src/main.py
+INGESTION_CONFIG=/path/to/local-config.ini python3 src/ingestion_service/src/main.py
 ```
 
 ## Development & Tests
@@ -151,13 +151,13 @@ pip install -r requirements-dev.txt
 Run unit tests:
 
 ```bash
-python3 -m pytest src/ingestion-service/tests -v
+python3 -m pytest src/ingestion_service/tests -v
 ```
 
 Run linting, formatting checks, and type checking (as configured in CI):
 
 ```bash
-ruff check src/ingestion-service
-ruff format --check src/ingestion-service
-mypy src/ingestion-service/src src/ingestion-service/tests
+ruff check src/ingestion_service
+ruff format --check src/ingestion_service
+mypy src/ingestion_service/src src/ingestion_service/tests
 ```

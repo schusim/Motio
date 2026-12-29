@@ -85,7 +85,7 @@ services:
   ingestion-service:
     build:
       context: .
-      dockerfile: src/ingestion-service/Dockerfile
+      dockerfile: src/ingestion_service/Dockerfile
     init: true
     restart: unless-stopped
     environment:
@@ -95,7 +95,7 @@ services:
       INGESTION_CONFIG: ${INGESTION_CONFIG:-}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
     volumes:
-      - ./src/ingestion-service/config/config.ini:/app/config/config.ini:ro
+      - ./src/ingestion_service/config/config.ini:/app/config/config.ini:ro
     networks:
       - iot-net
     depends_on:

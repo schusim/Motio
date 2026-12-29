@@ -3,5 +3,5 @@ pythonpath = ["src"]
 testpaths = ["tests"]
 
 [tool.mypy]
-mypy_path = "src"
+mypy_path = ["src", "src/ingestion_service/src"]
 explicit_package_bases = true
